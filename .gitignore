@@ -1,0 +1,64 @@
+# Build outputs
+build/
+bin/
+obj/
+out/
+*.exe
+*.dll
+*.lib
+*.obj
+*.pdb
+
+# Visual Studio
+.vs/
+*.vcxproj.user
+*.sln.docstates
+*.suo
+*.user
+
+# Node.js
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.npm
+.cache/
+*.tgz
+*.tar.gz
+
+# Cache directories
+.cache/
+*/.cache/
+**/.cache/
+
+# Logs
+logs/
+*.log
+
+# Temporary files
+*.tmp
+*.temp
+*~
+
+# OS generated files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# IDE files
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Package files
+*.zip
+*.rar
+*.7z
+
+# Large files that should use Git LFS
+*.pack
