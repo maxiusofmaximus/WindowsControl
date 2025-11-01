@@ -1,0 +1,225 @@
+{
+  "system": {
+    "version": "1.0.0",
+    "name": "WindowsControl Security Suite",
+    "log_level": "INFO",
+    "max_threads": 8,
+    "data_directory": "C:\\WindowsControl\\Data",
+    "log_directory": "C:\\WindowsControl\\Logs",
+    "quarantine_directory": "C:\\WindowsControl\\Quarantine",
+    "config_directory": "C:\\WindowsControl\\Config"
+  },
+  "security_engine": {
+    "real_time_protection": true,
+    "behavioral_analysis": true,
+    "network_monitoring": true,
+    "memory_scanning": true,
+    "scan_intervals": {
+      "memory_scan": 30,
+      "behavioral_analysis": 5,
+      "network_monitoring": 1,
+      "threat_hunting": 300,
+      "vulnerability_scan": 3600,
+      "firmware_scan": 86400
+    },
+    "thresholds": {
+      "behavioral_threat": 0.7,
+      "virustotal_threat": 0.5,
+      "max_quarantine_files": 10000,
+      "max_log_file_size_mb": 100
+    }
+  },
+  "memory_scanner": {
+    "enabled": true,
+    "scan_interval_seconds": 30,
+    "deep_scan_enabled": true,
+    "scan_kernel_memory": true,
+    "scan_user_memory": true,
+    "detect_code_injection": true,
+    "detect_dll_hijacking": true,
+    "detect_process_hollowing": true,
+    "max_scan_threads": 4
+  },
+  "process_monitor": {
+    "enabled": true,
+    "monitor_new_processes": true,
+    "monitor_process_termination": true,
+    "monitor_dll_loads": true,
+    "monitor_thread_creation": true,
+    "whitelist_system_processes": true,
+    "alert_on_suspicious_behavior": true,
+    "log_all_events": false
+  },
+  "filesystem_monitor": {
+    "enabled": true,
+    "monitor_file_creation": true,
+    "monitor_file_modification": true,
+    "monitor_file_deletion": true,
+    "monitor_directory_changes": true,
+    "protected_directories": [
+      "C:\\Windows\\System32",
+      "C:\\Program Files",
+      "C:\\Program Files (x86)"
+    ],
+    "excluded_extensions": [".tmp", ".log", ".cache"],
+    "real_time_scanning": true
+  },
+  "registry_monitor": {
+    "enabled": true,
+    "monitor_key_creation": true,
+    "monitor_key_deletion": true,
+    "monitor_value_changes": true,
+    "protected_keys": [
+      "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Run",
+      "HKEY_CURRENT_USER\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Run",
+      "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services"
+    ],
+    "alert_on_startup_changes": true,
+    "backup_critical_keys": true
+  },
+  "network_monitor": {
+    "enabled": true,
+    "monitor_incoming_connections": true,
+    "monitor_outgoing_connections": true,
+    "block_suspicious_ips": true,
+    "dns_filtering": true,
+    "port_scanning_detection": true,
+    "ddos_protection": true,
+    "bandwidth_monitoring": true,
+    "blocked_ports": [135, 139, 445, 1433, 3389],
+    "allowed_domains": ["microsoft.com", "windows.com"],
+    "blocked_domains": ["malware.com", "phishing.com"]
+  },
+  "system_monitor": {
+    "enabled": true,
+    "monitor_cpu_usage": true,
+    "monitor_memory_usage": true,
+    "monitor_disk_usage": true,
+    "monitor_network_usage": true,
+    "performance_alerts": true,
+    "system_health_checks": true,
+    "auto_cleanup": true,
+    "alert_thresholds": {
+      "cpu_usage_percent": 90,
+      "memory_usage_percent": 85,
+      "disk_usage_percent": 90
+    }
+  },
+  "threat_detection": {
+    "enabled": true,
+    "signature_based_detection": true,
+    "heuristic_analysis": true,
+    "behavioral_analysis": true,
+    "machine_learning_detection": true,
+    "cloud_reputation": true,
+    "sandbox_analysis": true,
+    "auto_quarantine": true,
+    "threat_intelligence_feeds": true,
+    "custom_rules": true
+  },
+  "quarantine": {
+    "enabled": true,
+    "auto_quarantine_threats": true,
+    "quarantine_directory": "C:\\WindowsControl\\Quarantine",
+    "max_quarantine_size_gb": 10,
+    "retention_days": 30,
+    "encrypt_quarantined_files": true,
+    "backup_before_quarantine": true,
+    "restore_permissions": true,
+    "notification_on_quarantine": true
+  },
+  "logging": {
+    "enabled": true,
+    "log_level": "INFO",
+    "log_directory": "C:\\WindowsControl\\Logs",
+    "max_log_file_size_mb": 100,
+    "max_log_files": 10,
+    "log_rotation": true,
+    "compress_old_logs": true,
+    "log_to_console": true,
+    "log_to_file": true,
+    "log_to_syslog": false,
+    "log_categories": {
+      "security_events": true,
+      "system_events": true,
+      "network_events": true,
+      "file_events": true,
+      "registry_events": true,
+      "process_events": true
+    }
+  },
+  "privacy": {
+    "enabled": true,
+    "data_protection": true,
+    "consent_management": true,
+    "data_anonymization": true,
+    "gdpr_compliance": true,
+    "ccpa_compliance": true,
+    "hipaa_compliance": false,
+    "audit_logging": true,
+    "data_retention_days": 365,
+    "auto_anonymization": true,
+    "privacy_by_design": true,
+    "data_subject_rights": true
+  },
+  "web_protection": {
+    "enabled": true,
+    "url_filtering": true,
+    "malware_protection": true,
+    "phishing_protection": true,
+    "content_filtering": true,
+    "safe_browsing": true,
+    "download_scanning": true,
+    "certificate_validation": true,
+    "blocked_categories": ["malware", "phishing", "adult", "gambling"],
+    "time_restrictions": {
+      "enabled": false,
+      "allowed_hours": "09:00-17:00",
+      "blocked_days": []
+    }
+  },
+  "integration": {
+    "virustotal": {
+      "enabled": false,
+      "api_key": "",
+      "scan_threshold": 0.5,
+      "rate_limit": 4
+    },
+    "siem": {
+      "enabled": false,
+      "server_url": "",
+      "api_key": "",
+      "log_format": "json"
+    },
+    "threat_intelligence": {
+      "enabled": true,
+      "feeds": ["microsoft", "cisa", "mitre"],
+      "update_interval_hours": 24
+    }
+  },
+  "notifications": {
+    "enabled": true,
+    "email_notifications": false,
+    "popup_notifications": true,
+    "sound_alerts": true,
+    "log_notifications": true,
+    "severity_levels": ["HIGH", "CRITICAL"],
+    "notification_channels": {
+      "email": {
+        "smtp_server": "",
+        "smtp_port": 587,
+        "username": "",
+        "password": "",
+        "recipients": []
+      }
+    }
+  },
+  "updates": {
+    "auto_update": true,
+    "update_interval_hours": 24,
+    "update_server": "https://updates.windowscontrol.com",
+    "beta_updates": false,
+    "signature_updates": true,
+    "engine_updates": true
+  }
+}

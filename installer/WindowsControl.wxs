@@ -1,0 +1,352 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Wix xmlns="http://schemas.microsoft.com/wix/2006/wi"
+     xmlns:util="http://schemas.microsoft.com/wix/UtilExtension">
+  
+  <!-- Product definition -->
+  <Product Id="*" 
+           Name="Windows Control Security Suite" 
+           Language="1033" 
+           Version="!(bind.FileVersion.WindowsControlExe)" 
+           Manufacturer="Windows Control Security" 
+           UpgradeCode="87654321-4321-4321-4321-210987654321">
+    
+    <!-- Package configuration -->
+    <Package InstallerVersion="500" 
+             Compressed="yes" 
+             InstallScope="perMachine"
+             Platform="x64"
+             Description="Advanced Windows Security Suite"
+             Comments="Comprehensive security solution for Windows systems"
+             Manufacturer="Windows Control Security" />
+    
+    <!-- Media and upgrade configuration -->
+    <MajorUpgrade DowngradeErrorMessage="A newer version of Windows Control is already installed." 
+                  AllowSameVersionUpgrades="yes" />
+    
+    <MediaTemplate EmbedCab="yes" CompressionLevel="high" />
+    
+    <!-- Custom actions for driver installation -->
+    <Binary Id="CustomActionDLL" SourceFile="$(var.SourceDir)\CustomActions.dll" />
+    
+    <CustomAction Id="InstallDrivers" 
+                  BinaryKey="CustomActionDLL" 
+                  DllEntry="InstallDrivers" 
+                  Execute="deferred" 
+                  Impersonate="no" />
+    
+    <CustomAction Id="UninstallDrivers" 
+                  BinaryKey="CustomActionDLL" 
+                  DllEntry="UninstallDrivers" 
+                  Execute="deferred" 
+                  Impersonate="no" />
+    
+    <CustomAction Id="StartServices" 
+                  BinaryKey="CustomActionDLL" 
+                  DllEntry="StartServices" 
+                  Execute="deferred" 
+                  Impersonate="no" />
+    
+    <CustomAction Id="StopServices" 
+                  BinaryKey="CustomActionDLL" 
+                  DllEntry="StopServices" 
+                  Execute="deferred" 
+                  Impersonate="no" />
+    
+    <!-- Installation sequence -->
+    <InstallExecuteSequence>
+      <Custom Action="StopServices" Before="InstallFiles">REMOVE="ALL"</Custom>
+      <Custom Action="UninstallDrivers" Before="RemoveFiles">REMOVE="ALL"</Custom>
+      <Custom Action="InstallDrivers" After="InstallFiles">NOT REMOVE</Custom>
+      <Custom Action="StartServices" After="InstallDrivers">NOT REMOVE</Custom>
+    </InstallExecuteSequence>
+    
+    <!-- Features -->
+    <Feature Id="CoreFeature" 
+             Title="Core Security Engine" 
+             Description="Essential security components and main application"
+             Level="1" 
+             Absent="disallow"
+             AllowAdvertise="no">
+      <ComponentGroupRef Id="CoreComponents" />
+      <ComponentGroupRef Id="ConfigurationComponents" />
+    </Feature>
+    
+    <Feature Id="KernelDriversFeature" 
+             Title="Kernel Drivers" 
+             Description="Low-level system protection drivers"
+             Level="1"
+             AllowAdvertise="no">
+      <ComponentGroupRef Id="DriverComponents" />
+    </Feature>
+    
+    <Feature Id="ServicesFeature" 
+             Title="Windows Services" 
+             Description="Background security services"
+             Level="1"
+             AllowAdvertise="no">
+      <ComponentGroupRef Id="ServiceComponents" />
+    </Feature>
+    
+    <Feature Id="DocumentationFeature" 
+             Title="Documentation" 
+             Description="User guides and technical documentation"
+             Level="2"
+             AllowAdvertise="no">
+      <ComponentGroupRef Id="DocumentationComponents" />
+    </Feature>
+    
+    <!-- Directory structure -->
+    <Directory Id="TARGETDIR" Name="SourceDir">
+      <Directory Id="ProgramFiles64Folder">
+        <Directory Id="INSTALLFOLDER" Name="Windows Control">
+          <Directory Id="BinFolder" Name="bin" />
+          <Directory Id="DriversFolder" Name="drivers" />
+          <Directory Id="ConfigFolder" Name="config" />
+          <Directory Id="LogsFolder" Name="logs" />
+          <Directory Id="DocsFolder" Name="docs" />
+        </Directory>
+      </Directory>
+      
+      <Directory Id="ProgramMenuFolder">
+        <Directory Id="ApplicationProgramsFolder" Name="Windows Control Security" />
+      </Directory>
+      
+      <Directory Id="DesktopFolder" Name="Desktop" />
+      
+      <Directory Id="System64Folder" />
+    </Directory>
+    
+    <!-- Core components -->
+    <ComponentGroup Id="CoreComponents" Directory="BinFolder">
+      <Component Id="MainExecutable" Guid="*">
+        <File Id="WindowsControlExe" 
+              Source="$(var.SourceDir)\bin\WindowsControl.exe" 
+              KeyPath="yes" />
+        
+        <!-- Registry entries -->
+        <RegistryKey Root="HKLM" Key="SOFTWARE\Windows Control Security">
+          <RegistryValue Name="InstallPath" Type="string" Value="[INSTALLFOLDER]" />
+          <RegistryValue Name="Version" Type="string" Value="[ProductVersion]" />
+          <RegistryValue Name="InstallDate" Type="string" Value="[Date]" />
+        </RegistryKey>
+        
+        <!-- Firewall exception -->
+        <util:FirewallException Id="WindowsControlFirewall"
+                               Name="Windows Control Security"
+                               Program="[#WindowsControlExe]"
+                               Scope="any"
+                               IgnoreFailure="yes" />
+      </Component>
+      
+      <Component Id="CoreLibraries" Guid="*">
+        <File Source="$(var.SourceDir)\bin\WindowsControlCore.dll" />
+        <File Source="$(var.SourceDir)\bin\WindowsControlEngines.dll" />
+        <File Source="$(var.SourceDir)\bin\WindowsControlModules.dll" />
+      </Component>
+    </ComponentGroup>
+    
+    <!-- Driver components -->
+    <ComponentGroup Id="DriverComponents" Directory="DriversFolder">
+      <Component Id="WindowsControlDriver" Guid="*">
+        <File Id="WindowsControlDriverSys" 
+              Source="$(var.SourceDir)\drivers\WindowsControlDriver.sys" 
+              KeyPath="yes" />
+        <File Source="$(var.SourceDir)\drivers\WindowsControlDriver.inf" />
+        <File Source="$(var.SourceDir)\drivers\WindowsControlDriver.cat" />
+      </Component>
+      
+      <Component Id="FileSystemFilter" Guid="*">
+        <File Id="FileSystemFilterSys" 
+              Source="$(var.SourceDir)\drivers\FileSystemFilter.sys" 
+              KeyPath="yes" />
+        <File Source="$(var.SourceDir)\drivers\FileSystemFilter.inf" />
+        <File Source="$(var.SourceDir)\drivers\FileSystemFilter.cat" />
+      </Component>
+      
+      <Component Id="NetworkFilter" Guid="*">
+        <File Id="NetworkFilterSys" 
+              Source="$(var.SourceDir)\drivers\NetworkFilter.sys" 
+              KeyPath="yes" />
+        <File Source="$(var.SourceDir)\drivers\NetworkFilter.inf" />
+        <File Source="$(var.SourceDir)\drivers\NetworkFilter.cat" />
+      </Component>
+    </ComponentGroup>
+    
+    <!-- Service components -->
+    <ComponentGroup Id="ServiceComponents" Directory="BinFolder">
+      <Component Id="WindowsControlService" Guid="*">
+        <File Id="WindowsControlServiceExe" 
+              Source="$(var.SourceDir)\bin\WindowsControlService.exe" 
+              KeyPath="yes" />
+        
+        <ServiceInstall Id="WindowsControlServiceInstall"
+                       Name="WindowsControlService"
+                       DisplayName="Windows Control Security Service"
+                       Description="Core security service for Windows Control"
+                       Type="ownProcess"
+                       Start="auto"
+                       Account="LocalSystem"
+                       ErrorControl="normal"
+                       Interactive="no">
+          <ServiceDependency Id="RpcSs" />
+          <ServiceDependency Id="EventLog" />
+        </ServiceInstall>
+        
+        <ServiceControl Id="WindowsControlServiceControl"
+                       Name="WindowsControlService"
+                       Start="install"
+                       Stop="both"
+                       Remove="uninstall"
+                       Wait="yes" />
+      </Component>
+      
+      <Component Id="UpdateService" Guid="*">
+        <File Id="UpdateServiceExe" 
+              Source="$(var.SourceDir)\bin\UpdateService.exe" 
+              KeyPath="yes" />
+        
+        <ServiceInstall Id="UpdateServiceInstall"
+                       Name="WindowsControlUpdateService"
+                       DisplayName="Windows Control Update Service"
+                       Description="Automatic update service for Windows Control"
+                       Type="ownProcess"
+                       Start="auto"
+                       Account="LocalSystem"
+                       ErrorControl="normal"
+                       Interactive="no">
+          <ServiceDependency Id="WindowsControlService" />
+        </ServiceInstall>
+        
+        <ServiceControl Id="UpdateServiceControl"
+                       Name="WindowsControlUpdateService"
+                       Start="install"
+                       Stop="both"
+                       Remove="uninstall"
+                       Wait="yes" />
+      </Component>
+      
+      <Component Id="CommunicationService" Guid="*">
+        <File Id="CommunicationServiceExe" 
+              Source="$(var.SourceDir)\bin\CommunicationService.exe" 
+              KeyPath="yes" />
+        
+        <ServiceInstall Id="CommunicationServiceInstall"
+                       Name="WindowsControlCommService"
+                       DisplayName="Windows Control Communication Service"
+                       Description="Inter-component communication service"
+                       Type="ownProcess"
+                       Start="auto"
+                       Account="LocalSystem"
+                       ErrorControl="normal"
+                       Interactive="no">
+          <ServiceDependency Id="WindowsControlService" />
+        </ServiceInstall>
+        
+        <ServiceControl Id="CommunicationServiceControl"
+                       Name="WindowsControlCommService"
+                       Start="install"
+                       Stop="both"
+                       Remove="uninstall"
+                       Wait="yes" />
+      </Component>
+    </ComponentGroup>
+    
+    <!-- Configuration components -->
+    <ComponentGroup Id="ConfigurationComponents" Directory="ConfigFolder">
+      <Component Id="DefaultConfiguration" Guid="*">
+        <File Source="$(var.SourceDir)\config\default.json" KeyPath="yes" />
+        <File Source="$(var.SourceDir)\config\security_policies.json" />
+        <File Source="$(var.SourceDir)\config\threat_signatures.json" />
+        <File Source="$(var.SourceDir)\config\whitelist.json" />
+        <File Source="$(var.SourceDir)\config\blacklist.json" />
+      </Component>
+      
+      <Component Id="LogsDirectory" Guid="*">
+        <CreateFolder Directory="LogsFolder" />
+        <RemoveFolder Id="RemoveLogsFolder" Directory="LogsFolder" On="uninstall" />
+        <RegistryValue Root="HKCU" Key="SOFTWARE\Windows Control Security" 
+                      Name="LogsCreated" Type="integer" Value="1" KeyPath="yes" />
+      </Component>
+    </ComponentGroup>
+    
+    <!-- Documentation components -->
+    <ComponentGroup Id="DocumentationComponents" Directory="DocsFolder">
+      <Component Id="UserDocumentation" Guid="*">
+        <File Source="$(var.SourceDir)\docs\UserGuide.pdf" KeyPath="yes" />
+        <File Source="$(var.SourceDir)\docs\AdminGuide.pdf" />
+        <File Source="$(var.SourceDir)\docs\TechnicalReference.pdf" />
+        <File Source="$(var.SourceDir)\docs\README.txt" />
+        <File Source="$(var.SourceDir)\docs\LICENSE.txt" />
+      </Component>
+    </ComponentGroup>
+    
+    <!-- Shortcuts -->
+    <DirectoryRef Id="ApplicationProgramsFolder">
+      <Component Id="ApplicationShortcuts" Guid="*">
+        <Shortcut Id="WindowsControlShortcut"
+                 Name="Windows Control Security"
+                 Description="Advanced Windows Security Suite"
+                 Target="[#WindowsControlExe]"
+                 WorkingDirectory="BinFolder"
+                 Icon="WindowsControlIcon" />
+        
+        <Shortcut Id="UninstallShortcut"
+                 Name="Uninstall Windows Control"
+                 Description="Uninstall Windows Control Security Suite"
+                 Target="[System64Folder]msiexec.exe"
+                 Arguments="/x [ProductCode]" />
+        
+        <RemoveFolder Id="ApplicationProgramsFolder" On="uninstall" />
+        
+        <RegistryValue Root="HKCU" Key="SOFTWARE\Windows Control Security" 
+                      Name="ShortcutsCreated" Type="integer" Value="1" KeyPath="yes" />
+      </Component>
+    </DirectoryRef>
+    
+    <DirectoryRef Id="DesktopFolder">
+      <Component Id="DesktopShortcut" Guid="*">
+        <Shortcut Id="DesktopWindowsControlShortcut"
+                 Name="Windows Control Security"
+                 Description="Advanced Windows Security Suite"
+                 Target="[#WindowsControlExe]"
+                 WorkingDirectory="BinFolder"
+                 Icon="WindowsControlIcon" />
+        
+        <RegistryValue Root="HKCU" Key="SOFTWARE\Windows Control Security" 
+                      Name="DesktopShortcutCreated" Type="integer" Value="1" KeyPath="yes" />
+      </Component>
+    </DirectoryRef>
+    
+    <!-- Icons -->
+    <Icon Id="WindowsControlIcon" SourceFile="$(var.SourceDir)\resources\icon.ico" />
+    
+    <!-- Properties -->
+    <Property Id="ARPPRODUCTICON" Value="WindowsControlIcon" />
+    <Property Id="ARPHELPLINK" Value="https://windowscontrol.security/support" />
+    <Property Id="ARPURLINFOABOUT" Value="https://windowscontrol.security" />
+    <Property Id="ARPNOREPAIR" Value="yes" />
+    <Property Id="ARPNOMODIFY" Value="yes" />
+    
+    <!-- Launch conditions -->
+    <Condition Message="This application requires Windows 10 or later.">
+      <![CDATA[Installed OR (VersionNT >= 1000)]]>
+    </Condition>
+    
+    <Condition Message="This application requires a 64-bit operating system.">
+      <![CDATA[Installed OR VersionNT64]]>
+    </Condition>
+    
+    <Condition Message="Administrator privileges are required to install this application.">
+      <![CDATA[Installed OR Privileged]]>
+    </Condition>
+    
+    <!-- UI configuration -->
+    <UIRef Id="WixUI_FeatureTree" />
+    <UIRef Id="WixUI_ErrorProgressText" />
+    
+    <WixVariable Id="WixUILicenseRtf" Value="$(var.SourceDir)\resources\License.rtf" />
+    <WixVariable Id="WixUIBannerBmp" Value="$(var.SourceDir)\resources\banner.bmp" />
+    <WixVariable Id="WixUIDialogBmp" Value="$(var.SourceDir)\resources\dialog.bmp" />
+    
+  </Product>
+</Wix>

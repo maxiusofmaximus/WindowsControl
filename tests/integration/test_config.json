@@ -1,0 +1,392 @@
+{
+  "integration_tests": {
+    "general": {
+      "test_timeout_seconds": 300,
+      "setup_timeout_seconds": 60,
+      "teardown_timeout_seconds": 30,
+      "max_retries": 3,
+      "parallel_execution": false,
+      "log_level": "INFO",
+      "test_data_directory": "./test_data",
+      "temp_directory": "./temp",
+      "enable_cleanup": true
+    },
+    "system_initialization": {
+      "name": "SystemInitializationTest",
+      "description": "Verifica que todos los componentes del sistema se inicialicen correctamente",
+      "timeout_seconds": 60,
+      "required_components": [
+        "WindowsControl",
+        "ProcessMonitor",
+        "NetworkMonitor",
+        "FileSystemMonitor",
+        "RegistryMonitor",
+        "EventLogMonitor",
+        "ThreatDetector",
+        "MalwareScanner",
+        "NetworkAnalyzer",
+        "BehaviorAnalyzer",
+        "AnomalyDetector",
+        "UserBehaviorAnalyzer",
+        "ThreatHunter",
+        "IncidentResponse"
+      ],
+      "initialization_order": [
+        "WindowsControl",
+        "ProcessMonitor",
+        "NetworkMonitor",
+        "FileSystemMonitor",
+        "RegistryMonitor",
+        "EventLogMonitor",
+        "ThreatDetector",
+        "MalwareScanner",
+        "NetworkAnalyzer",
+        "BehaviorAnalyzer",
+        "AnomalyDetector",
+        "UserBehaviorAnalyzer",
+        "ThreatHunter",
+        "IncidentResponse"
+      ]
+    },
+    "end_to_end_detection": {
+      "name": "EndToEndDetectionAndResponseTest",
+      "description": "Prueba el flujo completo desde detección hasta respuesta automática",
+      "timeout_seconds": 120,
+      "test_scenarios": [
+        {
+          "name": "malware_detection",
+          "description": "Detección de archivo malicioso",
+          "test_file": "malicious_file.exe",
+          "test_content": "This is a test malicious file",
+          "expected_detections": 1,
+          "expected_incidents": 1,
+          "expected_actions": ["QUARANTINE_FILE", "ISOLATE_SYSTEM"]
+        },
+        {
+          "name": "suspicious_process",
+          "description": "Detección de proceso sospechoso",
+          "process_name": "suspicious_process.exe",
+          "expected_detections": 1,
+          "expected_incidents": 1,
+          "expected_actions": ["KILL_PROCESS", "COLLECT_EVIDENCE"]
+        },
+        {
+          "name": "network_anomaly",
+          "description": "Detección de anomalía de red",
+          "target_ip": "192.168.1.100",
+          "suspicious_port": 4444,
+          "expected_detections": 1,
+          "expected_incidents": 1,
+          "expected_actions": ["BLOCK_IP", "COLLECT_NETWORK_EVIDENCE"]
+        }
+      ]
+    },
+    "monitoring_integration": {
+      "name": "MonitoringToDetectionIntegrationTest",
+      "description": "Verifica la integración entre monitores y detectores",
+      "timeout_seconds": 90,
+      "monitoring_duration_seconds": 10,
+      "expected_events": {
+        "process_events": 5,
+        "network_events": 3,
+        "filesystem_events": 2,
+        "registry_events": 1,
+        "eventlog_events": 10
+      },
+      "detection_thresholds": {
+        "min_threat_detections": 0,
+        "min_behavior_analysis": 1,
+        "min_anomaly_detections": 0
+      }
+    },
+    "user_behavior_analysis": {
+      "name": "UserBehaviorAnalysisIntegrationTest",
+      "description": "Prueba el análisis de comportamiento de usuarios",
+      "timeout_seconds": 60,
+      "test_users": [
+        {
+          "username": "test_user_1",
+          "login_events": [
+            {
+              "login_time": "2024-01-01T09:00:00Z",
+              "source_ip": "192.168.1.100",
+              "login_type": "INTERACTIVE",
+              "success": true
+            },
+            {
+              "login_time": "2024-01-01T09:05:00Z",
+              "source_ip": "192.168.1.101",
+              "login_type": "NETWORK",
+              "success": false
+            }
+          ],
+          "file_access_events": [
+            {
+              "file_path": "C:\\sensitive\\data.txt",
+              "access_type": "READ",
+              "success": true
+            },
+            {
+              "file_path": "C:\\admin\\config.ini",
+              "access_type": "WRITE",
+              "success": false
+            }
+          ],
+          "expected_risk_score_range": [0.0, 0.5]
+        },
+        {
+          "username": "test_user_2",
+          "login_events": [
+            {
+              "login_time": "2024-01-01T02:00:00Z",
+              "source_ip": "10.0.0.1",
+              "login_type": "REMOTE",
+              "success": true
+            }
+          ],
+          "file_access_events": [
+            {
+              "file_path": "C:\\Windows\\System32\\critical.dll",
+              "access_type": "WRITE",
+              "success": true
+            }
+          ],
+          "expected_risk_score_range": [0.6, 1.0]
+        }
+      ]
+    },
+    "threat_hunting": {
+      "name": "ThreatHuntingIntegrationTest",
+      "description": "Prueba las capacidades de caza de amenazas",
+      "timeout_seconds": 90,
+      "test_iocs": [
+        {
+          "ioc_id": "test_ioc_001",
+          "type": "FILE_HASH",
+          "value": "d41d8cd98f00b204e9800998ecf8427e",
+          "description": "Test IOC - Empty file MD5",
+          "confidence": 0.8,
+          "severity": "MEDIUM"
+        },
+        {
+          "ioc_id": "test_ioc_002",
+          "type": "IP_ADDRESS",
+          "value": "192.168.1.200",
+          "description": "Test IOC - Suspicious IP",
+          "confidence": 0.9,
+          "severity": "HIGH"
+        },
+        {
+          "ioc_id": "test_ioc_003",
+          "type": "DOMAIN",
+          "value": "malicious-domain.com",
+          "description": "Test IOC - Malicious domain",
+          "confidence": 0.95,
+          "severity": "HIGH"
+        }
+      ],
+      "hunt_queries": [
+        {
+          "query_id": "test_hunt_001",
+          "name": "File Hash Hunt",
+          "description": "Hunt for specific file hashes",
+          "hunt_method": "IOC_MATCHING",
+          "query_text": "SELECT * FROM processes WHERE hash = 'd41d8cd98f00b204e9800998ecf8427e'",
+          "is_enabled": true
+        },
+        {
+          "query_id": "test_hunt_002",
+          "name": "Network Connection Hunt",
+          "description": "Hunt for suspicious network connections",
+          "hunt_method": "BEHAVIOR_ANALYSIS",
+          "query_text": "SELECT * FROM network_connections WHERE remote_ip = '192.168.1.200'",
+          "is_enabled": true
+        }
+      ],
+      "expected_results": {
+        "min_hunt_executions": 2,
+        "max_execution_time_seconds": 30
+      }
+    },
+    "incident_response": {
+      "name": "AutomatedIncidentResponseTest",
+      "description": "Prueba la respuesta automática a incidentes",
+      "timeout_seconds": 120,
+      "test_incidents": [
+        {
+          "alert_id": "test_alert_001",
+          "source_system": "ThreatDetector",
+          "incident_type": "MALWARE_INFECTION",
+          "severity": "HIGH",
+          "title": "Test Malware Detection",
+          "description": "Integration test malware detection",
+          "affected_systems": ["TEST-SYSTEM-001"],
+          "confidence_score": 0.9,
+          "expected_actions": [
+            "ISOLATE_SYSTEM",
+            "QUARANTINE_FILE",
+            "COLLECT_EVIDENCE"
+          ],
+          "expected_escalation": false
+        },
+        {
+          "alert_id": "test_alert_002",
+          "source_system": "NetworkAnalyzer",
+          "incident_type": "NETWORK_INTRUSION",
+          "severity": "CRITICAL",
+          "title": "Test Network Intrusion",
+          "description": "Integration test network intrusion",
+          "affected_systems": ["TEST-SYSTEM-002"],
+          "confidence_score": 0.95,
+          "expected_actions": [
+            "BLOCK_IP",
+            "ISOLATE_SYSTEM",
+            "COLLECT_NETWORK_EVIDENCE",
+            "NOTIFY_ADMIN"
+          ],
+          "expected_escalation": true
+        },
+        {
+          "alert_id": "test_alert_003",
+          "source_system": "BehaviorAnalyzer",
+          "incident_type": "PRIVILEGE_ESCALATION",
+          "severity": "MEDIUM",
+          "title": "Test Privilege Escalation",
+          "description": "Integration test privilege escalation",
+          "affected_systems": ["TEST-SYSTEM-003"],
+          "confidence_score": 0.7,
+          "expected_actions": [
+            "DISABLE_USER",
+            "RESET_PASSWORD",
+            "COLLECT_EVIDENCE"
+          ],
+          "expected_escalation": false
+        }
+      ]
+    },
+    "performance": {
+      "name": "SystemPerformanceTest",
+      "description": "Prueba el rendimiento del sistema bajo carga",
+      "timeout_seconds": 180,
+      "load_test": {
+        "duration_seconds": 60,
+        "file_operations_per_second": 10,
+        "network_connections_per_second": 5,
+        "process_creations_per_second": 2,
+        "registry_operations_per_second": 3
+      },
+      "performance_thresholds": {
+        "max_response_time_ms": 1000,
+        "max_memory_usage_mb": 512,
+        "max_cpu_usage_percent": 80,
+        "min_detection_rate_percent": 95
+      }
+    },
+    "error_handling": {
+      "name": "ErrorHandlingTest",
+      "description": "Prueba el manejo de errores del sistema",
+      "timeout_seconds": 60,
+      "error_scenarios": [
+        {
+          "name": "invalid_incident_data",
+          "description": "Crear incidente con datos inválidos",
+          "test_data": {
+            "alert_id": "",
+            "title": "",
+            "description": null
+          },
+          "expected_behavior": "graceful_failure"
+        },
+        {
+          "name": "invalid_action_parameters",
+          "description": "Ejecutar acción con parámetros inválidos",
+          "test_data": {
+            "incident_id": "invalid_incident_id",
+            "action": "ISOLATE_SYSTEM",
+            "parameters": {}
+          },
+          "expected_behavior": "graceful_failure"
+        },
+        {
+          "name": "resource_exhaustion",
+          "description": "Simular agotamiento de recursos",
+          "test_data": {
+            "max_memory_allocation": "1GB",
+            "max_file_handles": 1000
+          },
+          "expected_behavior": "resource_management"
+        }
+      ]
+    },
+    "system_shutdown": {
+      "name": "SystemShutdownTest",
+      "description": "Prueba el cierre limpio del sistema",
+      "timeout_seconds": 90,
+      "shutdown_sequence": [
+        "IncidentResponse",
+        "ThreatHunter",
+        "UserBehaviorAnalyzer",
+        "AnomalyDetector",
+        "BehaviorAnalyzer",
+        "NetworkAnalyzer",
+        "MalwareScanner",
+        "ThreatDetector",
+        "EventLogMonitor",
+        "RegistryMonitor",
+        "FileSystemMonitor",
+        "NetworkMonitor",
+        "ProcessMonitor",
+        "WindowsControl"
+      ],
+      "verification_steps": [
+        "verify_component_stopped",
+        "verify_resources_released",
+        "verify_files_closed",
+        "verify_threads_terminated"
+      ]
+    }
+  },
+  "test_data": {
+    "directories": {
+      "test_files": "./test_data/files",
+      "test_logs": "./test_data/logs",
+      "test_config": "./test_data/config",
+      "test_evidence": "./test_data/evidence",
+      "test_quarantine": "./test_data/quarantine"
+    },
+    "sample_files": [
+      {
+        "name": "benign_file.txt",
+        "content": "This is a benign test file",
+        "hash": "md5:5d41402abc4b2a76b9719d911017c592"
+      },
+      {
+        "name": "suspicious_file.exe",
+        "content": "MZ\x90\x00\x03\x00\x00\x00\x04\x00\x00\x00\xff\xff",
+        "hash": "md5:a1b2c3d4e5f6789012345678901234567890abcd"
+      }
+    ]
+  },
+  "environment": {
+    "variables": {
+      "WINDOWSCONTROL_TEST_MODE": "1",
+      "WINDOWSCONTROL_LOG_LEVEL": "INFO",
+      "WINDOWSCONTROL_TEST_DATA_DIR": "./test_data",
+      "WINDOWSCONTROL_DISABLE_REAL_ACTIONS": "1",
+      "WINDOWSCONTROL_MOCK_EXTERNAL_SERVICES": "1"
+    },
+    "required_permissions": [
+      "SeDebugPrivilege",
+      "SeSecurityPrivilege",
+      "SeBackupPrivilege",
+      "SeRestorePrivilege"
+    ]
+  },
+  "reporting": {
+    "output_formats": ["xml", "json", "html"],
+    "include_performance_metrics": true,
+    "include_coverage_data": true,
+    "generate_screenshots": false,
+    "log_level": "INFO"
+  }
+}
